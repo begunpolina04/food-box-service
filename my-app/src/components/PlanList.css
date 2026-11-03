@@ -334,3 +334,86 @@ select.plan-input {
   cursor: pointer;
   appearance: auto;
 }
+/* Стили для логина */
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #fff5ee;
+}
+
+.auth-card {
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(210, 105, 30, 0.1);
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-card h2 {
+  text-align: center;
+  color: #d2691e;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.auth-hint {
+  text-align: center;
+  font-size: 13px;
+  color: #8b4513;
+  background: #fff5ee;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.auth-error {
+  color: #cd5c5c;
+  background: #fff0f0;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Строка с заголовком и выходом */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header-row .plan-title {
+  margin-bottom: 0;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #8b4513;
+  background: #ffffff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+.error-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: #cd5c5c;
+  font-size: 18px;
+  text-align: center;
+}

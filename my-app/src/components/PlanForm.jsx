@@ -8,7 +8,7 @@ export default function PlanForm({ onSave, editingPlan, onCancel }) {
   useEffect(() => {
     if (editingPlan) {
       setTitle(editingPlan.title);
-      setPrice(editingPlan.price);
+      setPrice(editingPlan.pricePerWeek);
       setPersons(editingPlan.persons.toString());
     } else {
       setTitle("");
@@ -23,8 +23,11 @@ export default function PlanForm({ onSave, editingPlan, onCancel }) {
 
     onSave({
       title: title.trim(),
-      price: Number(price),
+      description: editingPlan?.description || "Описание по умолчанию",
+      pricePerWeek: Number(price),
+      mealsPerWeek: editingPlan?.mealsPerWeek || 5,
       persons: Number(persons),
+      isActive: editingPlan ? editingPlan.isActive : true,
     });
   };
 

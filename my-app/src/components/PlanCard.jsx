@@ -1,4 +1,10 @@
-export default function PlanCard({ plan, onToggle, onEdit, onDelete }) {
+export default function PlanCard({
+  plan,
+  onToggle,
+  onEdit,
+  onDelete,
+  isAdmin,
+}) {
   return (
     <li className={`plan-card ${!plan.isActive ? "inactive" : ""}`}>
       <div className="plan-info">
@@ -11,23 +17,26 @@ export default function PlanCard({ plan, onToggle, onEdit, onDelete }) {
           </span>
         </div>
         <span className="plan-price">
-          {plan.price} BYN / нед. • на {plan.persons} чел.
+          {plan.pricePerWeek} BYN / нед. • на {plan.persons} чел.
         </span>
       </div>
-      <div className="plan-actions">
-        <button onClick={() => onToggle(plan.id)} className="btn btn-icon">
-          {plan.isActive ? "Скрыть" : "Включить"}
-        </button>
-        <button onClick={() => onEdit(plan)} className="btn btn-icon">
-          Изменить
-        </button>
-        <button
-          onClick={() => onDelete(plan.id)}
-          className="btn btn-icon btn-danger"
-        >
-          Удалить
-        </button>
-      </div>
+
+      {isAdmin && (
+        <div className="plan-actions">
+          <button onClick={() => onToggle(plan)} className="btn btn-icon">
+            {plan.isActive ? "Скрыть" : "Включить"}
+          </button>
+          <button onClick={() => onEdit(plan)} className="btn btn-icon">
+            Изменить
+          </button>
+          <button
+            onClick={() => onDelete(plan.id)}
+            className="btn btn-icon btn-danger"
+          >
+            Удалить
+          </button>
+        </div>
+      )}
     </li>
   );
 }

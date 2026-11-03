@@ -11,7 +11,6 @@ export default function useLocalStorage(key, initialValue) {
   });
 
   useEffect(() => {
-    // Debounce: сохраняем через 500мс после последнего изменения
     const timeoutId = setTimeout(() => {
       localStorage.setItem(key, JSON.stringify(value));
     }, 500);

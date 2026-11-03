@@ -1,120 +1,192 @@
-import { useState, useEffect } from "react";
-import useLocalStorage from "../hooks/useLocalStorage";
-import PlanForm from "./PlanForm";
-import PlanCard from "./PlanCard";
-import "./PlanList.css";
-
-const initialPlans = [
-  { id: 1, title: "Семейный бокс", price: 150, persons: 4, isActive: true },
-  { id: 2, title: "Фитнес & Протеин", price: 127, persons: 1, isActive: true },
-];
+import { useState, useEffect } from 'react';
+import { fetchPlans, createPlan, updatePlan, deletePlan } from '../api';
+import PlanForm from './PlanForm';
+import PlanCard from './PlanCard';
+import { useAuth } from '../context/AuthContext';
+import './PlanList.css';
 
 export default function PlanList() {
+  const { user, logout } = useAuth();
+  const isAdmin = user?.role === 'admin';
+
+  const [plans, setPlans] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [plans, setPlans] = useLocalStorage("plans", initialPlans);
-  const [sortBy, setSortBy] = useState("default");
+  const [error, setError] = useState(null);
 
+  const [sortBy, setSortBy] = useState('default'); 
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [editingPlan, setEditingPlan] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    document.title = `Планы подписки (${plans.length})`;
-  }, [plans]);
-
-  const handleSave = (formData) => {
-    if (editingId !== null) {
-      setPlans(
-        plans.map((p) => (p.id === editingId ? { ...p, ...formData } : p)),
-      );
-      setEditingId(null);
-    } else {
-      setPlans([...plans, { id: Date.now(), ...formData, isActive: true }]);
+  // Функция загрузки данных (принимает signal для отмены)
+  const loadPlans = async (signal) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      // Передаем signal в axios
+      const response = await fetchPlans({ signal });
+      setPlans(response.data);
+    } catch (err) {
+      // Если запрос был отменен (пользователь ушел со страницы), игнорируем ошибку
+      if (err.name === 'CanceledError' || err.name === 'AbortError') {
+        console.log('Запрос отменен');
+        return;
+      }
+      setError('Не удалось загрузить данные. Проверьте, запущен ли сервер.');
+      console.error(err);
+    } finally {
+      // Отключаем лоадер только если это не отмена
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
     }
-    setIsFormOpen(false);
   };
 
-  const handleDelete = (id) => setPlans(plans.filter((p) => p.id !== id));
+  // ДОПОЛНИТЕЛЬНОЕ УЛУЧШЕНИЕ: Отмена запроса при размонтировании
+  useEffect(() => {
+    const controller = new AbortController();
+    loadPlans(controller.signal);
 
+    // Функция очистки (cleanup): если компонент исчезает с экрана, отменяем запрос
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  // Открытие формы редактирования
   const handleEdit = (plan) => {
-    setEditingId(plan.id);
+    setEditingPlan(plan);
     setIsFormOpen(true);
   };
 
-  const handleCancel = () => {
-    setEditingId(null);
+  const handleSave = async (formData) => {
     setIsFormOpen(false);
+
+    if (editingPlan) {
+      // --- РЕДАКТИРОВАНИЕ ---
+      const oldPlan = plans.find((p) => p.id === editingPlan.id);
+      setPlans(plans.map((p) => p.id === editingPlan.id ? { ...p, ...formData } : p));
+      
+      try {
+        await updatePlan(editingPlan.id, formData);
+      } catch (err) {
+        alert('Ошибка при сохранении. Изменения отменены.');
+        setPlans((prev) => prev.map((p) => p.id === editingPlan.id ? oldPlan : p));
+      }
+      setEditingPlan(null);
+    } else {
+      // --- СОЗДАНИЕ ---
+      const tempId = Date.now(); 
+      const newPlan = { id: tempId, ...formData }; 
+      
+      setPlans([...plans, newPlan]);
+
+      try {
+        const response = await createPlan(formData);
+        setPlans((prev) => prev.map((p) => p.id === tempId ? response.data : p));
+      } catch (err) {
+        alert('Ошибка при создании плана.');
+        setPlans((prev) => prev.filter((p) => p.id !== tempId));
+      }
+    }
   };
 
-  const toggleActive = (id) =>
-    setPlans(
-      plans.map((p) => (p.id === id ? { ...p, isActive: !p.isActive } : p)),
-    );
+  const handleDelete = async (id) => {
+    const deletedPlan = plans.find((p) => p.id === id);
+    setPlans(plans.filter((p) => p.id !== id));
+    
+    try {
+      await deletePlan(id);
+    } catch (err) {
+      alert('Ошибка при удалении. План возвращен в список.');
+      setPlans((prev) => [...prev, deletedPlan]);
+    }
+  };
+
+  const handleToggle = async (plan) => {
+    const newStatus = !plan.isActive;
+    setPlans(plans.map((p) => p.id === plan.id ? { ...p, isActive: newStatus } : p));
+
+    try {
+      await updatePlan(plan.id, {
+        title: plan.title,
+        description: plan.description || "Описание",
+        pricePerWeek: plan.pricePerWeek,
+        mealsPerWeek: plan.mealsPerWeek || 5,
+        persons: plan.persons,
+        isActive: newStatus
+      });
+    } catch (err) {
+      alert('Ошибка при изменении статуса.');
+      setPlans((prev) => prev.map((p) => p.id === plan.id ? { ...p, isActive: plan.isActive } : p));
+    }
+  };
 
   const processedPlans = [...plans]
-    .filter((p) => p.title.toLowerCase().includes(searchQuery.toLowerCase()))
+    .filter((p) => {
+      if (!isAdmin && !p.isActive) return false;
+      return p.title.toLowerCase().includes(searchQuery.toLowerCase());
+    })
     .sort((a, b) => {
-      if (sortBy === "priceAsc") return a.price - b.price;
-      if (sortBy === "priceDesc") return b.price - a.price;
-      if (sortBy === "name") return a.title.localeCompare(b.title);
+      if (sortBy === 'priceAsc') return a.pricePerWeek - b.pricePerWeek;
+      if (sortBy === 'priceDesc') return b.pricePerWeek - a.pricePerWeek;
+      if (sortBy === 'name') return a.title.localeCompare(b.title);
       return 0;
     });
-
-  const editingPlan = plans.find((p) => p.id === editingId) || null;
 
   if (isLoading) {
     return (
       <div className="loading-screen">
         <div className="spinner"></div>
-        <p>Загрузка планов подписки...</p>
+        <p>Загрузка планов с сервера...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="error-screen">
+        <p>{error}</p>
+        <button className="btn btn-add" onClick={() => loadPlans()}>Повторить запрос</button>
       </div>
     );
   }
 
   return (
     <div className="plan-container">
-      <h1 className="plan-title">Планы подписки</h1>
-
-      <button
-        className="btn btn-add"
-        onClick={() => {
-          setEditingId(null);
-          setIsFormOpen(true);
-        }}
-        style={{
-          width: "100%",
-          marginBottom: "20px",
-          padding: "15px",
-          fontSize: "16px",
-        }}
-      >
-        + Добавить новый план
-      </button>
+      <div className="header-row">
+        <h1 className="plan-title">Планы подписки</h1>
+        <div className="user-info">
+          <span>Вы вошли как: <strong>{user.name}</strong> ({user.role})</span>
+          <button onClick={logout} className="btn btn-cancel" style={{ padding: '6px 12px', marginLeft: '10px' }}>Выйти</button>
+        </div>
+      </div>
+      
+      {isAdmin && (
+        <button 
+          className="btn btn-add" 
+          onClick={() => { setEditingPlan(null); setIsFormOpen(true); }}
+          style={{ width: '100%', marginBottom: '20px', padding: '15px', fontSize: '16px' }}
+        >
+          + Добавить новый план
+        </button>
+      )}
 
       <div className="toolbar">
         <div className="sort-group">
-          <input
-            type="text"
-            placeholder="Поиск по названию..."
+          <input 
+            type="text" 
+            placeholder="Поиск по названию..." 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="plan-input"
-            style={{ flex: "1", minWidth: "200px", padding: "8px 12px" }}
+            style={{ flex: '1', minWidth: '200px', padding: '8px 12px' }}
           />
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
+          <select 
+            value={sortBy} 
+            onChange={(e) => setSortBy(e.target.value)} 
             className="plan-input"
-            style={{
-              flex: "0 0 180px",
-              padding: "8px 12px",
-              cursor: "pointer",
-            }}
+            style={{ flex: '0 0 180px', padding: '8px 12px', cursor: 'pointer' }}
           >
             <option value="default">По умолчанию</option>
             <option value="priceAsc">Сначала дешевле</option>
@@ -123,34 +195,36 @@ export default function PlanList() {
           </select>
         </div>
         <div className="stats-inline">
-          Всего: <strong>{plans.length}</strong> | Активных:{" "}
-          <strong>{plans.filter((p) => p.isActive).length}</strong>
+          {isAdmin ? (
+            <>Всего: <strong>{plans.length}</strong> | Активных: <strong>{plans.filter(p => p.isActive).length}</strong></>
+          ) : (
+            <>Доступно планов: <strong>{processedPlans.length}</strong></>
+          )}
         </div>
       </div>
 
       {processedPlans.length === 0 ? (
-        <p className="empty-text">
-          Планов не найдено. Попробуйте изменить запрос.
-        </p>
+        <p className="empty-text">Планов не найдено.</p>
       ) : (
         <ul className="plans-list">
           {processedPlans.map((plan) => (
-            <PlanCard
-              key={plan.id}
-              plan={plan}
-              onToggle={toggleActive}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
+            <PlanCard 
+              key={plan.id} 
+              plan={plan} 
+              onToggle={handleToggle} 
+              onEdit={handleEdit} 
+              onDelete={handleDelete} 
+              isAdmin={isAdmin}
             />
           ))}
         </ul>
       )}
 
-      {isFormOpen && (
-        <PlanForm
-          onSave={handleSave}
-          editingPlan={editingPlan}
-          onCancel={handleCancel}
+      {isFormOpen && isAdmin && (
+        <PlanForm 
+          onSave={handleSave} 
+          editingPlan={editingPlan} 
+          onCancel={() => { setIsFormOpen(false); setEditingPlan(null); }} 
         />
       )}
     </div>
