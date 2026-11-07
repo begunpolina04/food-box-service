@@ -9,13 +9,11 @@ export function AuthProvider({ children }) {
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
-  // Вход через сервер
   const login = async (email, password) => {
     try {
       const response = await loginUser({ email, password });
       const { token } = response.data;
 
-      // Расшифровываем payload токена, чтобы достать роль (admin/user)
       const payload = JSON.parse(atob(token.split(".")[1]));
       const userData = {
         email: payload.email,
@@ -23,7 +21,6 @@ export function AuthProvider({ children }) {
         name: payload.email.split("@")[0],
       };
 
-      // Сохраняем токен для axios (в api.js мы его подставляем)
       localStorage.setItem("token", token);
       localStorage.setItem("auth_user", JSON.stringify(userData));
       setUser(userData);
@@ -34,11 +31,9 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Регистрация через сервер
   const register = async (email, password) => {
     try {
       await registerUser({ email, password });
-      // После успешной регистрации сразу логиним
       return await login(email, password);
     } catch (error) {
       console.error(error);

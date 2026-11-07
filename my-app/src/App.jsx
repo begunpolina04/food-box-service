@@ -1,6 +1,6 @@
-import { AuthProvider, useAuth } from "./context/AuthContext";
-import LoginPage from "./components/LoginPage";
-import PlanList from "./components/PlanList";
+import { AuthProvider, useAuth } from './context/AuthContext';
+import LoginPage from './components/LoginPage';
+import PlanList from './components/PlanList';
 
 function MainApp() {
   const { user } = useAuth();

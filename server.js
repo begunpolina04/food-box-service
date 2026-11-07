@@ -1,5 +1,11 @@
 require("dotenv").config();
 
+const mongoose = require('mongoose');
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.error('MongoDB connection error:', err));
+
 const express = require("express");
 const cors = require("cors");
 const app = express();
@@ -12,6 +18,9 @@ const adminRoutes = require("./routes/admin");
 
 app.use(cors());
 app.use(express.json());
+
+const mongoPlanRoutes = require("./routes/mongoPlanRoutes");
+app.use("/api/mongo-plans", mongoPlanRoutes);
 
 app.use("/api/plans", planRoutes);
 app.use("/auth", authRoutes);

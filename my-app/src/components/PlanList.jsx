@@ -17,43 +17,40 @@ export default function PlanList() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Функция загрузки данных (принимает signal для отмены)
+ 
   const loadPlans = async (signal) => {
     setIsLoading(true);
     setError(null);
     try {
-      // Передаем signal в axios
       const response = await fetchPlans({ signal });
       setPlans(response.data);
+      localStorage.setItem('plans_cache', JSON.stringify(response.data));
     } catch (err) {
-      // Если запрос был отменен (пользователь ушел со страницы), игнорируем ошибку
       if (err.name === 'CanceledError' || err.name === 'AbortError') {
-        console.log('Запрос отменен');
-        return;
+        return; 
       }
-      setError('Не удалось загрузить данные. Проверьте, запущен ли сервер.');
-      console.error(err);
+      const cachedData = localStorage.getItem('plans_cache');
+      if (cachedData) {
+        setPlans(JSON.parse(cachedData));
+        setError('Сервер недоступен. Показаны данные из кэша.');
+      } else {
+        setError('Не удалось загрузить данные. Проверьте, запущен ли сервер.');
+      }
     } finally {
-      // Отключаем лоадер только если это не отмена
       if (!signal?.aborted) {
         setIsLoading(false);
       }
     }
   };
 
-  // ДОПОЛНИТЕЛЬНОЕ УЛУЧШЕНИЕ: Отмена запроса при размонтировании
   useEffect(() => {
     const controller = new AbortController();
     loadPlans(controller.signal);
-
-    // Функция очистки (cleanup): если компонент исчезает с экрана, отменяем запрос
     return () => {
       controller.abort();
     };
   }, []);
 
-  // Открытие формы редактирования
   const handleEdit = (plan) => {
     setEditingPlan(plan);
     setIsFormOpen(true);
@@ -63,27 +60,24 @@ export default function PlanList() {
     setIsFormOpen(false);
 
     if (editingPlan) {
-      // --- РЕДАКТИРОВАНИЕ ---
       const oldPlan = plans.find((p) => p.id === editingPlan.id);
       setPlans(plans.map((p) => p.id === editingPlan.id ? { ...p, ...formData } : p));
-      
       try {
         await updatePlan(editingPlan.id, formData);
+        localStorage.removeItem('plans_cache');
       } catch (err) {
         alert('Ошибка при сохранении. Изменения отменены.');
         setPlans((prev) => prev.map((p) => p.id === editingPlan.id ? oldPlan : p));
       }
       setEditingPlan(null);
     } else {
-      // --- СОЗДАНИЕ ---
       const tempId = Date.now(); 
       const newPlan = { id: tempId, ...formData }; 
-      
       setPlans([...plans, newPlan]);
-
       try {
         const response = await createPlan(formData);
         setPlans((prev) => prev.map((p) => p.id === tempId ? response.data : p));
+        localStorage.removeItem('plans_cache');
       } catch (err) {
         alert('Ошибка при создании плана.');
         setPlans((prev) => prev.filter((p) => p.id !== tempId));
@@ -94,9 +88,9 @@ export default function PlanList() {
   const handleDelete = async (id) => {
     const deletedPlan = plans.find((p) => p.id === id);
     setPlans(plans.filter((p) => p.id !== id));
-    
     try {
       await deletePlan(id);
+      localStorage.removeItem('plans_cache');
     } catch (err) {
       alert('Ошибка при удалении. План возвращен в список.');
       setPlans((prev) => [...prev, deletedPlan]);
@@ -106,7 +100,6 @@ export default function PlanList() {
   const handleToggle = async (plan) => {
     const newStatus = !plan.isActive;
     setPlans(plans.map((p) => p.id === plan.id ? { ...p, isActive: newStatus } : p));
-
     try {
       await updatePlan(plan.id, {
         title: plan.title,
@@ -116,6 +109,7 @@ export default function PlanList() {
         persons: plan.persons,
         isActive: newStatus
       });
+      localStorage.removeItem('plans_cache');
     } catch (err) {
       alert('Ошибка при изменении статуса.');
       setPlans((prev) => prev.map((p) => p.id === plan.id ? { ...p, isActive: plan.isActive } : p));
@@ -143,17 +137,16 @@ export default function PlanList() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="error-screen">
-        <p>{error}</p>
-        <button className="btn btn-add" onClick={() => loadPlans()}>Повторить запрос</button>
-      </div>
-    );
-  }
-
   return (
     <div className="plan-container">
+      
+      {error && (
+        <div style={{ backgroundColor: '#FFF0F0', color: '#CD5C5C', padding: '15px', borderRadius: '10px', marginBottom: '20px', textAlign: 'center', boxShadow: '0 4px 15px rgba(210, 105, 30, 0.1)' }}>
+          <p style={{ margin: '0 0 10px 0', fontWeight: '600' }}>{error}</p>
+          <button className="btn btn-add" onClick={() => loadPlans()} style={{ padding: '8px 16px' }}>Повторить запрос</button>
+        </div>
+      )}
+
       <div className="header-row">
         <h1 className="plan-title">Планы подписки</h1>
         <div className="user-info">
