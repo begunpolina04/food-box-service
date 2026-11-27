@@ -1,6 +1,5 @@
 const Plan = require('../models/mongoPlan');
 
-// GET /api/mongo-plans
 exports.getAllPlans = async (req, res) => {
   try {
     const plans = await Plan.find();
@@ -10,7 +9,6 @@ exports.getAllPlans = async (req, res) => {
   }
 };
 
-// GET /api/mongo-plans/:id
 exports.getPlanById = async (req, res) => {
   try {
     const plan = await Plan.findById(req.params.id);
@@ -23,7 +21,6 @@ exports.getPlanById = async (req, res) => {
   }
 };
 
-// POST /api/mongo-plans
 exports.createPlan = async (req, res) => {
   try {
     const newPlan = await Plan.create(req.body);
@@ -33,7 +30,6 @@ exports.createPlan = async (req, res) => {
   }
 };
 
-// PUT /api/mongo-plans/:id
 exports.updatePlan = async (req, res) => {
   try {
     const plan = await Plan.findByIdAndUpdate(req.params.id, req.body, { new: true });
@@ -46,7 +42,6 @@ exports.updatePlan = async (req, res) => {
   }
 };
 
-// DELETE /api/mongo-plans/:id
 exports.deletePlan = async (req, res) => {
   try {
     const plan = await Plan.findByIdAndDelete(req.params.id);
@@ -56,5 +51,37 @@ exports.deletePlan = async (req, res) => {
     res.status(200).json(plan);
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+};
+
+exports.addReview = async (req, res) => {
+  try {
+    const plan = await Plan.findByIdAndUpdate(
+      req.params.id,
+      { $push: { reviews: req.body } },
+      { new: true, runValidators: true }
+    );
+    if (!plan) {
+      return res.status(404).json({ error: 'План не найден' });
+    }
+    res.status(201).json(plan);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+exports.deleteReview = async (req, res) => {
+  try {
+    const plan = await Plan.findByIdAndUpdate(
+      req.params.id,
+      { $pull: { reviews: { _id: req.params.reviewId } } },
+      { new: true }
+    );
+    if (!plan) {
+      return res.status(404).json({ error: 'План не найден' });
+    }
+    res.status(200).json(plan);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 };

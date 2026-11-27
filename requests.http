@@ -1,65 +1,62 @@
-### 1.
-GET http://localhost:3000/api/plans
+### 1. 
+GET http://localhost:3000/api/mongo-plans
 
 ### 2. 
-GET http://localhost:3000/api/plans/1
+GET http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37
+
 
 ### 3. 
-GET http://localhost:3000/api/plans/999
-
-### 4. 
-POST http://localhost:3000/api/plans
+POST http://localhost:3000/api/mongo-plans
 Content-Type: application/json
 
 {
-  "id": 4,
-  "title": "Премиум бокс",
-  "description": "Эксклюзивные блюда",
-  "pricePerWeek": 183.33,
-  "mealsPerWeek": 7,
+  "title": "новый-бокс",
+  "description": "Только органические продукты",
+  "pricePerWeek": 180,
+  "mealsPerWeek": 5,
   "persons": 2,
-  "isActive": true
+  "tags": ["эко", "витамины", "органик"],
+  "reviews": []
 }
 
-### 5. 
-PUT http://localhost:3000/api/plans/1
+### 4.
+PUT http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37
 Content-Type: application/json
 
 {
-  "title": "Семейный бокс+",
-  "description": "Новое описание",
-  "pricePerWeek": 183.33,
+  "title": "Эко-бокс+",
+  "description": "Только органические продукты, расширенный",
+  "pricePerWeek": 200,
   "mealsPerWeek": 6,
-  "persons": 5,
-  "isActive": false
+  "persons": 2,
+  "isActive": true,
+  "tags": ["эко", "витамины", "органик", "премиум"]
 }
 
-### 6. 
-DELETE http://localhost:3000/api/plans/4
 
-
-
-### 7.
-POST http://localhost:3000/auth/register
+### 5.
+POST http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37/reviews
 Content-Type: application/json
 
 {
-  "email": "user2@example.com",
-  "password": "password123"
+  "userName": "Анна",
+  "rating": 5,
+  "comment": "Отличные продукты!"
 }
+
+### 6.
+POST http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37/reviews
+Content-Type: application/json
+
+{
+  "userName": "Пётр",
+  "rating": 4,
+  "comment": "Хорошо, но доставка чуть задержалась"
+}
+
+### 7. 
+DELETE http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37/reviews/6afda9f691cf10bf23a2c0da
+
 
 ### 8.
-POST http://localhost:3000/auth/login
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "password123"
-}
-
-### 9.
-GET http://localhost:3000/profile
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiZW1haWwiOiJ1c2VyMkBleGFtcGxlLmNvbSIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzkxMzc0OTE0LCJleHAiOjE3OTEzNzg1MTR9.jwfSUVpyg8mBDUUE6tdjJ4q5W1tKWKwzhKsfCnPfVlw
-### 10.
-GET http://localhost:3000/admin/users
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJ1c2VyQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzkxMzc0OTYwLCJleHAiOjE3OTEzNzg1NjB9.oNq467GTX2aKg79MMpXs91_nAsQZNfJQKjUD5agG7O4
+DELETE http://localhost:3000/api/mongo-plans/6aef1eb9f2a75a346818ec31

@@ -7,7 +7,7 @@ const planSchema = new mongoose.Schema({
   mealsPerWeek: { type: Number, required: true },
   persons: { type: Number, required: true },
   isActive: { type: Boolean, default: true },
-  tags: [String], // Массив строк (теги)
+  tags: [String], 
   reviews: [{ 
     userName: String, 
     rating: Number, 

@@ -8,4 +8,7 @@ router.post('/', planController.createPlan);
 router.put('/:id', planController.updatePlan);
 router.delete('/:id', planController.deletePlan);
 
+router.post('/:id/reviews', planController.addReview);
+router.delete('/:id/reviews/:reviewId', planController.deleteReview);
+
 module.exports = router;

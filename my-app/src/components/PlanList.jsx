@@ -3,6 +3,7 @@ import { fetchPlans, createPlan, updatePlan, deletePlan } from '../api';
 import PlanForm from './PlanForm';
 import PlanCard from './PlanCard';
 import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom';
 import './PlanList.css';
 
 export default function PlanList() {
@@ -12,7 +13,6 @@ export default function PlanList() {
   const [plans, setPlans] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-
   const [sortBy, setSortBy] = useState('default'); 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
@@ -26,9 +26,7 @@ export default function PlanList() {
       setPlans(response.data);
       localStorage.setItem('plans_cache', JSON.stringify(response.data));
     } catch (err) {
-      if (err.name === 'CanceledError' || err.name === 'AbortError') {
-        return; 
-      }
+      if (err.name === 'CanceledError' || err.name === 'AbortError') return; 
       const cachedData = localStorage.getItem('plans_cache');
       if (cachedData) {
         setPlans(JSON.parse(cachedData));
@@ -37,28 +35,20 @@ export default function PlanList() {
         setError('Не удалось загрузить данные. Проверьте, запущен ли сервер.');
       }
     } finally {
-      if (!signal?.aborted) {
-        setIsLoading(false);
-      }
+      if (!signal?.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
     const controller = new AbortController();
     loadPlans(controller.signal);
-    return () => {
-      controller.abort();
-    };
+    return () => controller.abort();
   }, []);
 
-  const handleEdit = (plan) => {
-    setEditingPlan(plan);
-    setIsFormOpen(true);
-  };
+  const handleEdit = (plan) => { setEditingPlan(plan); setIsFormOpen(true); };
 
   const handleSave = async (formData) => {
     setIsFormOpen(false);
-
     if (editingPlan) {
       const oldPlan = plans.find((p) => p.id === editingPlan.id);
       setPlans(plans.map((p) => p.id === editingPlan.id ? { ...p, ...formData } : p));
@@ -102,12 +92,9 @@ export default function PlanList() {
     setPlans(plans.map((p) => p.id === plan.id ? { ...p, isActive: newStatus } : p));
     try {
       await updatePlan(plan.id, {
-        title: plan.title,
-        description: plan.description || "Описание",
-        pricePerWeek: plan.pricePerWeek,
-        mealsPerWeek: plan.mealsPerWeek || 5,
-        persons: plan.persons,
-        isActive: newStatus
+        title: plan.title, description: plan.description || "Описание",
+        pricePerWeek: plan.pricePerWeek, mealsPerWeek: plan.mealsPerWeek || 5,
+        persons: plan.persons, isActive: newStatus
       });
       localStorage.removeItem('plans_cache');
     } catch (err) {
@@ -129,21 +116,16 @@ export default function PlanList() {
     });
 
   if (isLoading) {
-    return (
-      <div className="loading-screen">
-        <div className="spinner"></div>
-        <p>Загрузка планов с сервера...</p>
-      </div>
-    );
+    return <div className="loading-screen"><div className="spinner"></div><p>Загрузка планов...</p></div>;
   }
 
   return (
     <div className="plan-container">
       
       {error && (
-        <div style={{ backgroundColor: '#FFF0F0', color: '#CD5C5C', padding: '15px', borderRadius: '10px', marginBottom: '20px', textAlign: 'center', boxShadow: '0 4px 15px rgba(210, 105, 30, 0.1)' }}>
-          <p style={{ margin: '0 0 10px 0', fontWeight: '600' }}>{error}</p>
-          <button className="btn btn-add" onClick={() => loadPlans()} style={{ padding: '8px 16px' }}>Повторить запрос</button>
+        <div style={{ backgroundColor: '#FFF0F0', color: '#CD5C5C', padding: '15px', borderRadius: '10px', marginBottom: '20px', textAlign: 'center' }}>
+          <p>{error}</p>
+          <button className="btn btn-add" onClick={() => loadPlans()}>Повторить запрос</button>
         </div>
       )}
 
@@ -151,16 +133,23 @@ export default function PlanList() {
         <h1 className="plan-title">Планы подписки</h1>
         <div className="user-info">
           <span>Вы вошли как: <strong>{user.name}</strong> ({user.role})</span>
+          
+          {isAdmin ? (
+            <Link to="/admin-orders" className="btn btn-icon" style={{ textDecoration: 'none', marginLeft: '10px' }}>
+              Все заказы (Админ)
+            </Link>
+          ) : (
+            <Link to="/my-orders" className="btn btn-icon" style={{ textDecoration: 'none', marginLeft: '10px' }}>
+              Мои подписки
+            </Link>
+          )}
+
           <button onClick={logout} className="btn btn-cancel" style={{ padding: '6px 12px', marginLeft: '10px' }}>Выйти</button>
         </div>
       </div>
       
       {isAdmin && (
-        <button 
-          className="btn btn-add" 
-          onClick={() => { setEditingPlan(null); setIsFormOpen(true); }}
-          style={{ width: '100%', marginBottom: '20px', padding: '15px', fontSize: '16px' }}
-        >
+        <button className="btn btn-add" onClick={() => { setEditingPlan(null); setIsFormOpen(true); }} style={{ width: '100%', marginBottom: '20px', padding: '15px', fontSize: '16px' }}>
           + Добавить новый план
         </button>
       )}
@@ -168,19 +157,10 @@ export default function PlanList() {
       <div className="toolbar">
         <div className="sort-group">
           <input 
-            type="text" 
-            placeholder="Поиск по названию..." 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="plan-input"
-            style={{ flex: '1', minWidth: '200px', padding: '8px 12px' }}
+            type="text" placeholder="Поиск по названию..." value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)} className="plan-input" style={{ flex: '1', minWidth: '200px', padding: '8px 12px' }}
           />
-          <select 
-            value={sortBy} 
-            onChange={(e) => setSortBy(e.target.value)} 
-            className="plan-input"
-            style={{ flex: '0 0 180px', padding: '8px 12px', cursor: 'pointer' }}
-          >
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="plan-input" style={{ flex: '0 0 180px', padding: '8px 12px', cursor: 'pointer' }}>
             <option value="default">По умолчанию</option>
             <option value="priceAsc">Сначала дешевле</option>
             <option value="priceDesc">Сначала дороже</option>
@@ -201,24 +181,13 @@ export default function PlanList() {
       ) : (
         <ul className="plans-list">
           {processedPlans.map((plan) => (
-            <PlanCard 
-              key={plan.id} 
-              plan={plan} 
-              onToggle={handleToggle} 
-              onEdit={handleEdit} 
-              onDelete={handleDelete} 
-              isAdmin={isAdmin}
-            />
+            <PlanCard key={plan.id} plan={plan} onToggle={handleToggle} onEdit={handleEdit} onDelete={handleDelete} isAdmin={isAdmin} />
           ))}
         </ul>
       )}
 
       {isFormOpen && isAdmin && (
-        <PlanForm 
-          onSave={handleSave} 
-          editingPlan={editingPlan} 
-          onCancel={() => { setIsFormOpen(false); setEditingPlan(null); }} 
-        />
+        <PlanForm onSave={handleSave} editingPlan={editingPlan} onCancel={() => { setIsFormOpen(false); setEditingPlan(null); }} />
       )}
     </div>
   );
