@@ -9,7 +9,7 @@ export default function Chat({ orderId, token }) {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    socketRef.current = io('http://localhost:3000', { auth: { token } });
+   socketRef.current = io({ auth: { token } });
     const socket = socketRef.current;
 
     socket.on('connect', () => {

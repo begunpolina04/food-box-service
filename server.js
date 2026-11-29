@@ -21,7 +21,7 @@ const adminRoutes = require("./routes/admin");
 const mongoPlanRoutes = require("./routes/mongoPlanRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 
-app.use(cors());
+app.use(cors({ origin: 'http://localhost' }));
 app.use(express.json());
 
 app.use("/api/mongo-plans", mongoPlanRoutes);
