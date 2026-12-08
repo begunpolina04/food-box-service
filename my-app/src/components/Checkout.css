@@ -1,0 +1,23 @@
+.checkout-dialog { width: min(585px, calc(100% - 24px)); }
+.checkout-address { display: grid; gap: 7px; }
+.checkout-address > label { font-weight: 650; }
+.checkout-map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 15px; }
+.checkout-map-toggle, .checkout-text-button {
+  appearance: none; background: transparent; color: var(--forest); font: 600 .92rem/1.2 'Segoe UI', sans-serif;
+  min-height: 40px; padding: 8px 11px; border: 1px solid #929e8e; cursor: pointer;
+}
+.checkout-text-button { padding-inline: 0; border-color: transparent; text-decoration: underline; text-underline-offset: .18em; }
+.checkout-map-toggle:hover { background: #e8eddf; }
+.checkout-map-toggle:disabled, .checkout-text-button:disabled { opacity: .6; cursor: default; }
+.checkout-map-panel { display: grid; gap: 8px; padding: 10px; background: #ebeee3; border: 1px solid var(--line); }
+.checkout-map-panel .store-action, .checkout-map-panel .checkout-text-button { justify-self: start; }
+.delivery-map { height: clamp(200px, 33dvh, 300px); overflow: hidden; background: #e4e6d9; z-index: 0; border: 1px solid #bac5b4; }
+.delivery-map .leaflet-control-attribution { color: #233d2c; }
+.delivery-map .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; }
+.checkout-location-note { padding: 7px 10px; background: #e5ecde; }
+.checkout-address [aria-invalid=true] { border-color: #9d2424; }
+@media (max-width: 520px) {
+  .checkout-dialog { max-height: calc(100dvh - 16px); padding: 16px; }
+  .checkout-dialog h2 { font-size: clamp(30px, 8.5vw, 40px); }
+  .checkout-map-panel { padding: 8px; }
+}

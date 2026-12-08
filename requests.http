@@ -1,0 +1,62 @@
+### 1. 
+GET http://localhost:3000/api/mongo-plans
+
+### 2. 
+GET http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37
+
+
+### 3. 
+POST http://localhost:3000/api/mongo-plans
+Content-Type: application/json
+
+{
+  "title": "новый-бокс",
+  "description": "Только органические продукты",
+  "pricePerWeek": 180,
+  "mealsPerWeek": 5,
+  "persons": 2,
+  "tags": ["эко", "витамины", "органик"],
+  "reviews": []
+}
+
+### 4.
+PUT http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37
+Content-Type: application/json
+
+{
+  "title": "Эко-бокс+",
+  "description": "Только органические продукты, расширенный",
+  "pricePerWeek": 200,
+  "mealsPerWeek": 6,
+  "persons": 2,
+  "isActive": true,
+  "tags": ["эко", "витамины", "органик", "премиум"]
+}
+
+
+### 5.
+POST http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37/reviews
+Content-Type: application/json
+
+{
+  "userName": "Анна",
+  "rating": 5,
+  "comment": "Отличные продукты!"
+}
+
+### 6.
+POST http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37/reviews
+Content-Type: application/json
+
+{
+  "userName": "Пётр",
+  "rating": 4,
+  "comment": "Хорошо, но доставка чуть задержалась"
+}
+
+### 7. 
+DELETE http://localhost:3000/api/mongo-plans/6aef1fb3f2a75a346818ec37/reviews/6afda9f691cf10bf23a2c0da
+
+
+### 8.
+DELETE http://localhost:3000/api/mongo-plans/6aef1eb9f2a75a346818ec31

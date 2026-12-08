@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env
+.env.*
+!.env.example
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.log
+*.sqlite
+*.db
+*.pem
+*.key
+
+playwright-report/
+test-results/
